@@ -42,6 +42,9 @@ def cadastrar_pessoa() -> bool:
     if not nome:
         print("[red][ERRO][/] O nome é um campo obrigatório")
         return False
+    if nome.isdigit():
+        print("[red][ERRO][/] O nome não pode conter números")
+        return False
     
     altura = str(input("Informe a altura da pessoa que deseja cadastrar: ")).strip().replace(",",".")
     if not altura:
@@ -81,7 +84,7 @@ def listar_pessoa() -> bool:
                 return True
 
             # Criando a tabela que imprime os dados
-            tabela = Table(title="Pessoas Cadastradas")
+            tabela = Table(title= "\n" + "=" * 27 + "Pessoas Cadastradas" + "\n" + "=" * 27)
             tabela.add_column("Cód",justify="center",style="rosy_brown")
             tabela.add_column("Nome",justify="center",style="cyan")
             tabela.add_column("Altura",justify="center",style="green")
@@ -102,7 +105,52 @@ def atualizar_pessoa() -> bool:
     pass
 
 def excluir_pessoa() -> bool:
-    pass
+
+    print("\n" + "=" * 30)
+    print("    EXCLUSÃO DE REGISTROS")
+    print("=" * 30)
+
+    # Lista todos os registros
+    listar_pessoa()
+
+    # Perguntar o id da exclusão
+    registro_excluido = input("Informe o código do registro que deseja excluir: ").strip()
+
+    # Valida se o registro foi informado 
+    if not registro_excluido:
+        print("[red][ERRO][/] Você precisa informar qual registro será excluido")
+        return False
+    
+    # Valida se o registro é um número inteiro
+    if not registro_excluido.isdigit():
+        print("[red][ERRO][/] O código de registro precisa ser um número inteiro válido")
+        return False
+    
+    try:
+        # Valida se o registro existe
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute("select cod, nome, altura from pessoas where cod = ?",(registro_excluido,))
+            pessoa = cur.fetchone()
+            if not pessoa:
+                print("[red][ERRO][/] Não existe nenhuma pessoa registrada com esse código")
+                return False
+
+            # Mostra os dados da pessoa e confirma a exclusão
+            cod, nome, altura = pessoa
+            resposta = input(f"Você tem certeza que quer excluir [{cod}], {nome} {altura}m? [S/N]").strip().upper()
+            if resposta == "S":
+                cur.execute("delete from pessoas where cod = ?",(registro_excluido,))
+                print(f"{nome} teve seu registro excluido da tabela com sucesso")
+                return True
+            else:
+                print("Exclusão cancelada")
+                return True
+    
+    except sqlite3.Error as erro:
+        print(f"Falha na exclusão {erro}")
+        return False
+        
 
 def buscar_nome() -> bool:
 
@@ -125,7 +173,7 @@ def buscar_nome() -> bool:
                 return True
 
             # Criando a tabela
-            tabela = Table(title="Pessoas Encontradas")
+            tabela = Table(title="\n" + "=" * 26 + "Pessoas Encontradas" + "\n" + "=" * 26)
             tabela.add_column("Cód",justify="center",style="rosy_brown")
             tabela.add_column("Nome",justify="center",style="cyan")
             tabela.add_column("Altura",justify="center",style="green")
