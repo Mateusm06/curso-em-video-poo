@@ -5,8 +5,7 @@ from rich import print
 def exibir_menu():
     print("\n" + "=" * 30)
     print("     Sistema de Cadastro")
-
-    
+    print("=" * 30)
     print("1 - Cadastrar Pessoa")
     print("2 - Listar Pessoas")
     print("3 - Atualizar Pessoa")
@@ -39,7 +38,7 @@ def main():
             case "2":  # Listar Pessoas
                 if not listar_pessoa():
                     print(
-                        "\n[red][ERRO][/] Não foi possível mostrar a listagem de pessoas")
+                        "\nNão foi possível mostrar a listagem de pessoas")
             case "3":  # Alterar Pessoa
                 if not atualizar_pessoa():
                     print(
@@ -49,7 +48,7 @@ def main():
                     print("\n[red][ERRO][/] Não foi possível excluir essa pessoa")
             case "5":  # Buscar Por Nome
                 if not buscar_nome():
-                    print("\n[red][ERRO][/] Não foi possível buscar esses dados")
+                    print("\nNão foi possível buscar esses dados")
             case _:
                 print(
                     "\n[red][ERRO] opção inválida[/], Escolha um valor entre 0 e 5")

@@ -1,5 +1,6 @@
 import sqlite3
 from rich import print
+from rich.table import Table
 
 nome_banco = "Cadastro.db"
 
@@ -68,7 +69,34 @@ def cadastrar_pessoa() -> bool:
         return False
 
 def listar_pessoa() -> bool:
-    pass
+    
+    # Criando a função de listagem    
+    try:
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute("select cod, nome, altura from pessoas by order by nome")
+            registro = cur.fetchone()
+            if not registro:
+                print("A tabela ainda não possui nenhuma pessoa cadastrada")
+                return True
+
+            # Criando a tabela que imprime os dados
+            tabela = Table(title="Pessoas Cadastradas")
+            tabela.add_column("Cód",justify="center",style="rosy_brown")
+            tabela.add_column("Nome",justify="center",style="cyan")
+            tabela.add_column("Altura",justify="center",style="green")
+
+            # Inserindo os valores na tabela
+            while registro:
+                cod, nome, altura = registro
+                tabela.add_row((str(cod)), (nome), f"{str(altura)}m")
+                registro = cur.fetchone()
+            print(tabela)
+            return True
+        
+    except sqlite3.Error as erro:
+        print(f"Falha na conexão com o banco {erro}")
+        return False
 
 def atualizar_pessoa() -> bool:
     pass
@@ -77,4 +105,38 @@ def excluir_pessoa() -> bool:
     pass
 
 def buscar_nome() -> bool:
-    pass
+
+    try:    
+        # Validando Dados
+        busca = str(input("Qual nome você gostaria de buscar? ")).strip()
+        if not busca:
+            print("[red][ERRO][/] Você não pode fazer uma busca sem informar um nome")
+            return False
+
+        # Procurando o nome no banco
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute("select cod, nome, altura from pessoas where nome like ? order by nome",(f"%{busca}%",))
+            registro = cur.fetchone()
+
+            # Validando se encontrou alguma pessoa com o nome buscado
+            if not registro:
+                print("Nenhuma pessoa com esse nome foi encontrada")
+                return True
+
+            # Criando a tabela
+            tabela = Table(title="Pessoas Encontradas")
+            tabela.add_column("Cód",justify="center",style="rosy_brown")
+            tabela.add_column("Nome",justify="center",style="cyan")
+            tabela.add_column("Altura",justify="center",style="green")
+
+            # Adicionando os valores na tabela
+            while registro:
+                cod, nome, altura = registro
+                tabela.add_row(str(cod),(nome),f"{str(altura)}m")
+                registro = cur.fetchone()
+            print(tabela)
+            return True
+        
+    except sqlite3.Error as erro:
+        print(f"Falha ao buscar nome no banco {erro}")
