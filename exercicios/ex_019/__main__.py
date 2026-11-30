@@ -25,7 +25,7 @@ def main():
 
     while True:
         exibir_menu()
-        opcao = input("Escolha uma opção: ")
+        opcao = input("Escolha uma opção: ").strip()
 
         match opcao:
             case "0":
@@ -42,7 +42,7 @@ def main():
             case "3":  # Alterar Pessoa
                 if not atualizar_pessoa():
                     print(
-                        "\n[red][ERRO][/] Não foi possível atualizar o cadastro")
+                        "\nNão foi possível atualizar o cadastro")
             case "4":  # Excluir Pessoa
                 if not excluir_pessoa():
                     print("\n[red][ERRO][/] Não foi possível excluir essa pessoa")

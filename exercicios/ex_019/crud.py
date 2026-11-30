@@ -77,7 +77,7 @@ def listar_pessoa() -> bool:
     try:
         with sqlite3.connect(nome_banco) as db:
             cur = db.cursor()
-            cur.execute("select cod, nome, altura from pessoas by order by nome")
+            cur.execute("select cod, nome, altura from pessoas order by nome")
             registro = cur.fetchone()
             if not registro:
                 print("A tabela ainda não possui nenhuma pessoa cadastrada")
@@ -102,8 +102,75 @@ def listar_pessoa() -> bool:
         return False
 
 def atualizar_pessoa() -> bool:
-    pass
+    print("\n" + "=" * 30)
+    print("    ATUALIZAÇÃO DE REGISTROS")
+    print("=" * 30)
 
+    # Lista todos os registros
+    listar_pessoa()
+
+    # Perguntar o id da exclusão
+    registro_alterado = input("Informe o código do registro que deseja alterar: ").strip()
+
+    # Valida se o registro foi informado 
+    if not registro_alterado:
+        print("[red][ERRO][/] Você precisa informar qual registro será alterado")
+        return False
+    
+    # Valida se o registro é um número inteiro
+    if not registro_alterado.isdigit():
+        print("[red][ERRO][/] O código de registro precisa ser um número inteiro válido")
+        return False
+
+    try:
+        # Valida se o registro existe
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute("select cod, nome, altura from pessoas where cod = ?",(registro_alterado,))
+            pessoa = cur.fetchone()
+            if not pessoa:
+                print("[red][ERRO][/] Não existe nenhuma pessoa registrada com esse código")
+                return False
+
+            # Atribuindo os valores de nome e altura atuais na variável
+            cod, nome_atual, altura_atual = pessoa
+            print(f"\nEditando: [{cod}] {nome_atual}, {altura_atual}m")
+
+            # Perguntando qual será o novo nome e validando se o nome se manteve o mesmo
+            novo_nome = input("Digite o novo nome ou pressione enter para manter o nome atual: ").strip()
+            if not novo_nome:
+                novo_nome = nome_atual
+            
+            # Perguntando qual a nova altura e valida se a altura se manteve a mesma
+            nova_altura = input("Digite a nova altura ou pressione enter para manter a altura atual: ").strip().replace(",",".")
+
+            # Transforma a altura em um valor float e valida se a altura é coerente
+            if not nova_altura:
+                nova_altura_f = altura_atual
+            else:
+                try:
+                    nova_altura_f = float(nova_altura)
+                    if nova_altura_f < 0.3 or nova_altura_f > 2.3:
+                        print("[red][ERRO][/] Valor incoerente para altura")
+                        return False
+                except ValueError:
+                    print("[red][ERRO][/] A altura precisa ser um número")
+                    return False
+
+            # Realiza a alteração dos dados
+            resposta = input(f"Tem certeza que quer alterar o nome {nome_atual}, {altura_atual}m para {novo_nome}, {nova_altura_f}m? [S/N] ").strip().upper()
+            if resposta == "S":
+                cur.execute("update pessoas set nome = ?, altura = ? where cod = ?",(novo_nome,nova_altura_f,cod))
+                print(f"{novo_nome} teve seu registro atualizado com sucesso")
+                return True
+            else:
+                print("Atualização Cancelada")
+                return True
+            
+    except sqlite3.Error as erro:
+        print("Falha na alteração")
+        return False
+    
 def excluir_pessoa() -> bool:
 
     print("\n" + "=" * 30)
@@ -138,7 +205,7 @@ def excluir_pessoa() -> bool:
 
             # Mostra os dados da pessoa e confirma a exclusão
             cod, nome, altura = pessoa
-            resposta = input(f"Você tem certeza que quer excluir [{cod}], {nome} {altura}m? [S/N]").strip().upper()
+            resposta = input(f"Você tem certeza que quer excluir [{cod}], {nome} {altura}m? [S/N] ").strip().upper()
             if resposta == "S":
                 cur.execute("delete from pessoas where cod = ?",(registro_excluido,))
                 print(f"{nome} teve seu registro excluido da tabela com sucesso")
